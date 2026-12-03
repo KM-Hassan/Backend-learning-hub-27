@@ -1,18 +1,23 @@
 import { Request, Response } from "express";
+import {ITreasure, Treasure} from "../models/treasure.model";
 
 export const getAllTreasures = async (req: Request, res: Response): Promise<Response> => {
-  // TODO: read optional req.query.category
-  // TODO: build filter; Treasure.find(filter)
-  // TODO: 200 { message, treasures }
-  throw new Error("Not implemented");
+  let filter = req.query.category?{category:req.query.category}:{};
+
+  let treasuries = await Treasure.find(filter )
+  return  res.status(200).json({
+    success: true,
+    data: treasuries
+  })
 };
 
 export const createTreasure = async (req: Request, res: Response): Promise<Response> => {
-  // TODO: read name, category, value, description from req.body
-  // TODO: Treasure.create(...)
-  // TODO: 201 { message, treasure }
-  // TODO: wrap in try/catch -> 500
-  throw new Error("Not implemented");
+  let result = await Treasure.create(req.body);
+  return res.status(201).json({
+    success: true,
+    message: "Treasure created successfully",
+    data: result
+  })
 };
 
 // BONUS

@@ -1,12 +1,27 @@
 import { Request, Response, NextFunction } from "express";
-import { TokenPayload } from "../utils/token";
+import {TokenPayload, verifyToken} from "../utils/token";
 
 export const authMiddleware = (req: Request, res: Response, next: NextFunction): void => {
-  // TODO: read "Authorization: Bearer <token>" header
-  // TODO: no header -> 401 { message: "No token provided" }
-  // TODO: verify the token; invalid/expired -> 401
-  // TODO: attach decoded payload to req.user, then next()
-  throw new Error("Not implemented");
+  const authHeader = req.headers["authorization"];
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized",
+    });
+    return;
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    req.user = verifyToken(token);
+    next();
+  } catch {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized",
+    });
+  }
 };
 
 // BONUS
